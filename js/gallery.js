@@ -1,5 +1,5 @@
 import { deleteImageFromDB, loadImages } from "./database.js";
-import { showSuccessFeedback } from "./toast.js";
+import { showSuccessFeedback, showErrorFeedback } from "./toast.js";
 
 // elements
 
@@ -275,6 +275,8 @@ class GalleryItem extends HTMLElement {
       if (ondone) {
         ondone();
       }
+    }, (error) => {
+      showErrorFeedback("Couldn't delete drawing. Try again.", error);
     });
   };
 
@@ -307,6 +309,9 @@ export const showGallery = (imageId) => {
     return;
   }
 
+  emptyStateMessage.textContent = "No saved drawings yet.";
+  emptyStateMessage.style.display = "block";
+
   loadImages((id, url) => {
     const item = document.createElement("gallery-item");
     const alt = `Illustration ${id}`;
@@ -319,6 +324,10 @@ export const showGallery = (imageId) => {
       galleryModal.open(item, url, alt, false);
     }
     galleryModal.syncNavigation();
+  }, (error) => {
+    emptyStateMessage.textContent = "Couldn't load drawings. Try reloading.";
+    emptyStateMessage.style.display = "block";
+    showErrorFeedback("Couldn't load drawings. Try reloading.", error);
   });
 };
 

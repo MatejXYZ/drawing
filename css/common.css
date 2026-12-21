@@ -97,3 +97,7 @@ main > .hidden {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+.toast.error {
+  border-color: var(--danger);
+}

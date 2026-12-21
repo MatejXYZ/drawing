@@ -16,18 +16,29 @@ const playSuccessSound = () => {
   }
 };
 
-export const showSuccessFeedback = (message) => {
-  playSuccessSound();
-
+const showFeedback = (message, isError = false) => {
   if (!toast) return;
 
+  const host = isError && document.querySelector("dialog[open]");
+  (host || document.body).appendChild(toast);
   clearTimeout(toastTimeoutId);
   toast.textContent = message;
+  toast.classList.toggle("error", isError);
   toast.classList.remove("visible");
   void toast.offsetWidth;
   toast.classList.add("visible");
 
   toastTimeoutId = window.setTimeout(() => {
     toast.classList.remove("visible");
-  }, modalVisibleTime);
+  }, isError ? 5000 : modalVisibleTime);
+};
+
+export const showSuccessFeedback = (message) => {
+  playSuccessSound();
+  showFeedback(message);
+};
+
+export const showErrorFeedback = (message, error) => {
+  console.error(error);
+  showFeedback(message, true);
 };

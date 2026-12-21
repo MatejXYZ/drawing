@@ -1,5 +1,5 @@
 import { ifReadyDB, saveBlobToDB } from "./database.js";
-import { showSuccessFeedback } from "./toast.js";
+import { showSuccessFeedback, showErrorFeedback } from "./toast.js";
 
 const editorPage = document.querySelector("#editor");
 
@@ -276,19 +276,32 @@ eraserRadio.addEventListener("change", (e) => {
 // save image to db
 
 const saveButton = document.querySelector("button#save");
+const handleSaveError = (error) => {
+  showErrorFeedback("Couldn't save drawing. Try again.", error);
+};
+
 saveButton.addEventListener("click", () => {
   ifReadyDB(() => {
-    canvas.toBlob((blob) => {
-      if (!blob) return;
+    try {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          handleSaveError(new Error("Canvas export returned no image"));
+          return;
+        }
 
-      saveBlobToDB(blob, (id) => {
-        clearCanvas();
-        clearedImage = null;
-        undoClearButton.hidden = true;
-        showSuccessFeedback("Saved to gallery");
-        document.dispatchEvent(new CustomEvent("drawing-saved", { detail: id }));
+        saveBlobToDB(blob, (id) => {
+          clearCanvas();
+          clearedImage = null;
+          undoClearButton.hidden = true;
+          showSuccessFeedback("Saved to gallery");
+          document.dispatchEvent(new CustomEvent("drawing-saved", { detail: id }));
+        }, handleSaveError);
       });
-    });
+    } catch (error) {
+      handleSaveError(error);
+    }
+  }, (error) => {
+    showErrorFeedback("Local storage is unavailable. Try reloading.", error);
   });
 });
 
@@ -296,7 +309,13 @@ saveButton.addEventListener("click", () => {
 
 const downloadButton = document.querySelector("button#download");
 downloadButton.addEventListener("click", () => {
-  const url = canvas.toDataURL();
+  let url;
+  try {
+    url = canvas.toDataURL();
+  } catch (error) {
+    showErrorFeedback("Couldn't download drawing. Try again.", error);
+    return;
+  }
   const a = document.createElement("a");
   a.href = url;
   a.download = new Date(Date.now()).toISOString() + ".png";
