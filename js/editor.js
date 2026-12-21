@@ -282,6 +282,9 @@ saveButton.addEventListener("click", () => {
       if (!blob) return;
 
       saveBlobToDB(blob, (id) => {
+        clearCanvas();
+        clearedImage = null;
+        undoClearButton.hidden = true;
         showSuccessFeedback("Saved to gallery");
         document.dispatchEvent(new CustomEvent("drawing-saved", { detail: id }));
       });
