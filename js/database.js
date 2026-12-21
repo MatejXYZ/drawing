@@ -2,25 +2,47 @@
 
 const storeId = "s";
 let db;
-let imageId = localStorage.getItem("idb-last-image");
+let imageId;
+let imageIdError;
+let dbError;
 
 // keep id in storage so duplicates are avoided in next sessions
-if (!imageId) {
-  imageId = 0;
-  localStorage.setItem("idb-last-image", imageId);
-} else imageId++;
+try {
+  imageId = localStorage.getItem("idb-last-image");
+  if (!imageId) {
+    imageId = 0;
+    localStorage.setItem("idb-last-image", imageId);
+  } else imageId++;
+} catch (error) {
+  imageIdError = error;
+}
 
-const req = window.indexedDB.open("db", 1);
-req.onupgradeneeded = () => {
-  if (!req.result.objectStoreNames.contains(storeId)) {
-    req.result.createObjectStore(storeId);
-  }
-};
-req.onsuccess = () => (db = req.result);
+try {
+  const req = window.indexedDB.open("db", 1);
+  req.onupgradeneeded = () => {
+    if (!req.result.objectStoreNames.contains(storeId)) {
+      req.result.createObjectStore(storeId);
+    }
+  };
+  req.onsuccess = () => (db = req.result);
+  req.onerror = () => {
+    dbError = req.error;
+    console.error(dbError);
+  };
+} catch (error) {
+  dbError = error;
+  console.error(error);
+}
 
 // fn that gets all images from db and calls callback on them
-export const loadImages = (onload) => {
-  const req = window.indexedDB.open("db", 1);
+export const loadImages = (onload, onerror = console.error) => {
+  let req;
+  try {
+    req = window.indexedDB.open("db", 1);
+  } catch (error) {
+    return onerror(error);
+  }
+  req.onerror = () => onerror(req.error);
 
   req.onupgradeneeded = () => {
     if (!req.result.objectStoreNames.contains(storeId)) {
@@ -29,7 +51,13 @@ export const loadImages = (onload) => {
   };
 
   req.onsuccess = () => {
-    const tx = req.result.transaction(storeId, "readonly");
+    let tx;
+    try {
+      tx = req.result.transaction(storeId, "readonly");
+    } catch (error) {
+      return onerror(error);
+    }
+    tx.onabort = () => onerror(tx.error || new Error("Loading images aborted"));
     const store = tx.objectStore(storeId);
 
     const keysReq = store.getAllKeys();
@@ -54,27 +82,41 @@ export const loadImages = (onload) => {
 };
 
 // wrapper fn that checks db exists
-export const ifReadyDB = (callback) => {
-  if (!db) return console.warn("DB not ready");
+export const ifReadyDB = (callback, onerror = console.error) => {
+  if (!db) return onerror(dbError || new Error("DB not ready"));
   callback();
 };
 
-export const saveBlobToDB = (blob, ondone) => {
-  const tx = db.transaction(storeId, "readwrite");
-  const savedId = imageId++;
-  tx.objectStore(storeId).put(blob, savedId);
-  localStorage.setItem("idb-last-image", imageId);
+export const saveBlobToDB = (blob, ondone, onerror = console.error) => {
+  let tx;
+  let savedId;
+  try {
+    if (imageIdError) throw imageIdError;
+    savedId = imageId++;
+    localStorage.setItem("idb-last-image", imageId);
+    tx = db.transaction(storeId, "readwrite");
+    tx.objectStore(storeId).put(blob, savedId);
+  } catch (error) {
+    return onerror(error);
+  }
+  tx.onabort = () => onerror(tx.error || new Error("Saving image aborted"));
 
   if (ondone) {
     tx.oncomplete = () => ondone(savedId);
   }
 };
 
-export const deleteImageFromDB = (id, ondone) => {
-  if (!db) return console.warn("DB not ready");
+export const deleteImageFromDB = (id, ondone, onerror = console.error) => {
+  if (!db) return onerror(dbError || new Error("DB not ready"));
 
-  const tx = db.transaction(storeId, "readwrite");
-  tx.objectStore(storeId).delete(id);
+  let tx;
+  try {
+    tx = db.transaction(storeId, "readwrite");
+    tx.objectStore(storeId).delete(id);
+  } catch (error) {
+    return onerror(error);
+  }
+  tx.onabort = () => onerror(tx.error || new Error("Deleting image aborted"));
 
   if (ondone) {
     tx.oncomplete = () => ondone();
