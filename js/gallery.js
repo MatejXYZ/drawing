@@ -90,7 +90,17 @@ class GalleryModal {
     }
   }
   handleDialogClose() {
+    if (this.dialog.open) return;
+
     const focusTarget = this.currentItem;
+    const url = new URL(window.location.href);
+    if (
+      url.searchParams.get("page") === "gallery" &&
+      url.searchParams.get("image") === String(focusTarget?.imageId)
+    ) {
+      url.searchParams.delete("image");
+      history.replaceState("", "", url);
+    }
 
     this.currentItem = null;
     this.dialogImage.removeAttribute("src");
@@ -125,7 +135,16 @@ class GalleryModal {
       this.handleNext();
     }
   }
-  open(item, url, alt) {
+  open(item, url, alt, updateHistory = true) {
+    if (updateHistory) {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("page", "gallery");
+      nextUrl.searchParams.set("image", item.imageId);
+      if (nextUrl.href !== window.location.href) {
+        history.pushState("", "", nextUrl);
+      }
+    }
+
     this.currentItem = item;
     this.dialogImage.src = url;
     this.dialogImage.alt = alt;
@@ -278,12 +297,13 @@ const galleryModal = new GalleryModal(container);
 export const showGallery = (imageId) => {
   section.style.display = "flex";
   section.classList.toggle("hidden", false);
+  if (!imageId) galleryModal.close();
 
   if (container.childElementCount > 0) {
     const item = [...container.children].find(
       (item) => String(item.imageId) === imageId,
     );
-    if (item) galleryModal.open(item, item.imageUrl, item.imageAlt);
+    if (item) galleryModal.open(item, item.imageUrl, item.imageAlt, false);
     return;
   }
 
@@ -296,7 +316,7 @@ export const showGallery = (imageId) => {
     container.appendChild(item);
     syncEmptyState();
     if (String(id) === imageId) {
-      galleryModal.open(item, url, alt);
+      galleryModal.open(item, url, alt, false);
     }
     galleryModal.syncNavigation();
   });
