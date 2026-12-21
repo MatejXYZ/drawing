@@ -7,10 +7,10 @@ const editorPage = document.querySelector("#editor");
 
 const backgroundColor = "#fff";
 let scale = 2;
-let brushSize = 25;
 let color = "#000";
 let isEraser = false;
-const defaultSize = 25;
+const defaultSize = 10;
+let brushSize = defaultSize;
 
 // canvas init
 
