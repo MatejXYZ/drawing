@@ -247,8 +247,9 @@ saveButton.addEventListener("click", () => {
     canvas.toBlob((blob) => {
       if (!blob) return;
 
-      saveBlobToDB(blob, () => {
+      saveBlobToDB(blob, (id) => {
         showSuccessFeedback("Saved to gallery");
+        document.dispatchEvent(new CustomEvent("drawing-saved", { detail: id }));
       });
     });
   });

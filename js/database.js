@@ -61,11 +61,12 @@ export const ifReadyDB = (callback) => {
 
 export const saveBlobToDB = (blob, ondone) => {
   const tx = db.transaction(storeId, "readwrite");
-  tx.objectStore(storeId).put(blob, imageId++);
+  const savedId = imageId++;
+  tx.objectStore(storeId).put(blob, savedId);
   localStorage.setItem("idb-last-image", imageId);
 
   if (ondone) {
-    tx.oncomplete = () => ondone();
+    tx.oncomplete = () => ondone(savedId);
   }
 };
 

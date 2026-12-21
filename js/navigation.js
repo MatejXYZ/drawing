@@ -34,10 +34,10 @@ const getPageFromHref = (href) => {
   return url.searchParams.get("page");
 };
 
-const showPage = (page) => {
+const showPage = (page, imageId) => {
   switch (page) {
     case "gallery":
-      showGallery();
+      showGallery(imageId);
       hideEditor();
       break;
     default:
@@ -49,7 +49,7 @@ const showPage = (page) => {
 const route = () => {
   const params = new URLSearchParams(window.location.search);
   const page = params.get("page");
-  showPage(page);
+  showPage(page, params.get("image"));
 
   updateActiveLink(page);
 };
@@ -71,6 +71,11 @@ nav.addEventListener("click", (e) => {
 });
 
 window.addEventListener("popstate", route);
+
+document.addEventListener("drawing-saved", (event) => {
+  history.pushState("", "", `?page=gallery&image=${event.detail}`);
+  route();
+});
 
 route();
 

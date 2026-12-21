@@ -275,11 +275,15 @@ const galleryModal = new GalleryModal(container);
 
 // navigation
 
-export const showGallery = () => {
+export const showGallery = (imageId) => {
   section.style.display = "flex";
   section.classList.toggle("hidden", false);
 
   if (container.childElementCount > 0) {
+    const item = [...container.children].find(
+      (item) => String(item.imageId) === imageId,
+    );
+    if (item) galleryModal.open(item, item.imageUrl, item.imageAlt);
     return;
   }
 
@@ -291,6 +295,10 @@ export const showGallery = () => {
     item.data = { id, url, alt };
     container.appendChild(item);
     syncEmptyState();
+    if (String(id) === imageId) {
+      galleryModal.open(item, url, alt);
+    }
+    galleryModal.syncNavigation();
   });
 };
 
