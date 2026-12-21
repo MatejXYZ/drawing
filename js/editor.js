@@ -226,6 +226,7 @@ const brushRadio = document.querySelector("input[id=brush]");
 const brushRadioLabel = document.querySelector("label[for=brush]");
 const eraserRadio = document.querySelector("input[id=eraser]");
 const eraserRadioLabel = document.querySelector("label[for=eraser]");
+brushRadio.checked = true;
 brushRadioLabel.classList.toggle("active", true);
 eraserRadioLabel.classList.toggle("active", false);
 brushRadio.addEventListener("change", (e) => {
