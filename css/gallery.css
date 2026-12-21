@@ -62,7 +62,7 @@
 
   & > .icon {
     display: none;
-    background-image: url(glass.svg);
+    background-image: url(../assets/glass.svg);
     width: 32px;
     height: 32px;
     position: absolute;
