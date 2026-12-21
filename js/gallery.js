@@ -28,25 +28,30 @@ class GalleryModal {
     this.currentItem = null;
 
     this.dialog.className = "gallery-modal";
+    this.dialog.setAttribute("aria-label", "Drawing detail");
 
     this.dialogContent.className = "gallery-modal__content";
 
     this.closeButton.type = "button";
     this.closeButton.className = "gallery-modal__close";
     this.closeButton.textContent = "×";
+    this.closeButton.setAttribute("aria-label", "Close detail");
 
     this.deleteButton.type = "button";
     this.deleteButton.className = "gallery-modal__delete";
     this.deleteButton.innerHTML = deleteIcon;
+    this.deleteButton.setAttribute("aria-label", "Delete drawing");
 
     this.previousButton.type = "button";
     this.previousButton.className =
       "gallery-modal__nav gallery-modal__nav--previous";
     this.previousButton.innerHTML = previousIcon;
+    this.previousButton.setAttribute("aria-label", "Previous drawing");
 
     this.nextButton.type = "button";
     this.nextButton.className = "gallery-modal__nav gallery-modal__nav--next";
     this.nextButton.innerHTML = nextIcon;
+    this.nextButton.setAttribute("aria-label", "Next drawing");
 
     this.dialogImage.className = "gallery-modal__image";
 
@@ -205,6 +210,7 @@ class GalleryItem extends HTMLElement {
     this.icon.className = "icon";
     this.deleteButton.type = "button";
     this.deleteButton.className = "gallery-item__delete";
+    this.deleteButton.setAttribute("aria-label", "Delete drawing");
 
     this.deleteButton.innerHTML = deleteIcon;
     this.addEventListener("click", this.handleActivate);

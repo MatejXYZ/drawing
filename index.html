@@ -18,7 +18,7 @@
 </head>
 
 <body>
-    <div id="offline-indicator" style="display: none;">You are offline</div>
+    <div id="offline-indicator" role="status" style="display: none;">You are offline</div>
     <nav>
         <a href="?page=index">Editor</a>
         <a href="?page=gallery">Gallery</a>
@@ -29,14 +29,15 @@
             <form>
                 <fieldset>
                     <legend>Color</legend>
-                    <input id="color" type="color" autocomplete="off">
+                    <input id="color" type="color" autocomplete="off" aria-label="Brush color">
                 </fieldset>
                 <fieldset>
                     <legend>Size</legend>
                     <div class="size">
-                        <input id="size" type="range" min="1" max="100" autocomplete="off" autofocus>
+                        <input id="size" type="range" min="1" max="100" autocomplete="off" autofocus
+                            aria-label="Brush size">
                         <input id="size2" type="number" min="1" max="100" step="1" required inputmode="numeric"
-                            placeholder="1-100" autocomplete="off">
+                            placeholder="1-100" autocomplete="off" aria-label="Brush size value">
                     </div>
                 </fieldset>
                 <fieldset class="tools">
@@ -97,7 +98,7 @@
             <div class="gallery-grid"></div>
         </section>
     </main>
-    <div id="toast" class="toast"></div>
+    <div id="toast" class="toast" role="status"></div>
 </body>
 
 </html>
