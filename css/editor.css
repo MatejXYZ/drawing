@@ -51,6 +51,8 @@ form {
   user-select: none;
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
+  row-gap: 12px;
   justify-content: center;
   align-items: flex-start;
 
@@ -68,8 +70,20 @@ form {
     }
   }
 
-  & .tools {
+  & .tools,
+  & .canvas-actions {
     justify-content: center;
+
+    & > div {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    & button[hidden] {
+      display: none;
+    }
   }
 
   & .size {
@@ -97,7 +111,8 @@ label {
 }
 
 label[for="eraser"],
-label[for="brush"] {
+label[for="brush"],
+.canvas-actions button {
   cursor: pointer;
   border-radius: 4px;
   padding: 4px;
@@ -120,6 +135,24 @@ label[for="brush"] {
     background-color: var(--surface-2);
     color: var(--primary-hover);
   }
+}
+
+.canvas-actions button {
+  background-color: transparent;
+  font-size: 14px;
+  font-weight: normal;
+  min-height: 40px;
+}
+
+.canvas-actions > div {
+  position: relative;
+}
+
+#undo-clear {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 0;
+  white-space: nowrap;
 }
 
 .canvas-control {

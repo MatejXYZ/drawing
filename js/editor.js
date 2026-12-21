@@ -16,6 +16,8 @@ let brushSize = defaultSize;
 
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
+ctx.lineCap = "round";
+ctx.lineJoin = "round";
 let rect = canvas.getBoundingClientRect();
 
 // dynamic cursor
@@ -97,6 +99,35 @@ let isDrawing = false;
 
 let points = [];
 
+const clearCanvas = () => {
+  isDrawing = false;
+  points = [];
+  ctx.fillStyle = backgroundColor;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+};
+
+clearCanvas();
+
+const clearButton = document.querySelector("button#clear");
+const undoClearButton = document.querySelector("button#undo-clear");
+let clearedImage = null;
+
+clearButton.addEventListener("click", () => {
+  if (!clearedImage) {
+    clearedImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  }
+  clearCanvas();
+  undoClearButton.hidden = false;
+});
+
+undoClearButton.addEventListener("click", () => {
+  if (!clearedImage) return;
+  ctx.putImageData(clearedImage, 0, 0);
+  clearedImage = null;
+  undoClearButton.hidden = true;
+  clearButton.focus();
+});
+
 // cursor pointer events
 
 canvas.addEventListener("pointerenter", (e) => {
@@ -110,6 +141,8 @@ canvas.addEventListener("pointerleave", () => {
 
 // drawing pointer events
 canvas.addEventListener("pointerdown", (e) => {
+  clearedImage = null;
+  undoClearButton.hidden = true;
   canvas.setPointerCapture(e.pointerId);
   isDrawing = true;
   points = [];
@@ -278,6 +311,8 @@ const draw = (x, y) => {
 
 // render from point array
 const render = () => {
+  if (points.length === 0) return;
+
   let lColor = isEraser ? backgroundColor : color;
   ctx.beginPath();
 
@@ -327,11 +362,7 @@ const tryDraw = (e) => {
 
 export const showEditor = () => {
   editorPage.style.display = "flex";
-
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, 1000, 1000);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  updateCanvasRect();
 
   requestAnimationFrame(() => {
     sizeInput.focus({ preventScroll: true });
