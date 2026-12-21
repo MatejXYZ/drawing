@@ -75,31 +75,33 @@ const hideBrushCursor = () => {
 
 // responsive canvas
 
-// after resize update scale for operations with coordinates
-const handleWindowResize = () => {
+// refresh geometry before drawing as scrolling can change the canvas position
+const updateCanvasRect = () => {
   rect = canvas.getBoundingClientRect();
-  scale = 1000 / rect.width; // default canvas is 1000x1000
-  redrawBrushCursor();
+  if (!rect.width || !rect.height) return;
+
+  const nextScale = canvas.width / rect.width;
+  if (scale !== nextScale) {
+    scale = nextScale;
+    redrawBrushCursor();
+  }
 };
 
-window.addEventListener("resize", handleWindowResize);
+window.addEventListener("resize", updateCanvasRect);
 
-handleWindowResize();
+updateCanvasRect();
 
 // drawing
 
 let isDrawing = false;
-
-// fn that calculates coordinates to scale
-const getCoordinates = (x, y) => {
-  return [x * scale, y * scale];
-};
 
 let points = [];
 
 // cursor pointer events
 
 canvas.addEventListener("pointerenter", (e) => {
+  updateCanvasRect();
+  positionBrushCursor(e.clientX, e.clientY);
   showBrushCursor();
 });
 canvas.addEventListener("pointerleave", () => {
@@ -114,12 +116,13 @@ canvas.addEventListener("pointerdown", (e) => {
   tryDraw(e);
 });
 document.addEventListener("pointerup", (e) => {
+  if (isDrawing) tryDraw(e);
   canvas.releasePointerCapture(e.pointerId);
   isDrawing = false;
 });
 canvas.addEventListener("pointermove", (e) => {
-  positionBrushCursor(e.clientX, e.clientY);
   tryDraw(e);
+  positionBrushCursor(e.clientX, e.clientY);
 });
 
 // toolbar events
@@ -278,31 +281,25 @@ const render = () => {
 
   if (points.length == 1) {
     ctx.fillStyle = lColor;
-    ctx.arc(
-      ...getCoordinates(points[0].x, points[0].y),
-      brushSize / 2,
-      0,
-      Math.PI * 2,
-    );
+    ctx.arc(points[0].x, points[0].y, brushSize / 2, 0, Math.PI * 2);
     ctx.fill();
   } else {
     ctx.strokeStyle = lColor;
     ctx.lineWidth = brushSize;
-    ctx.moveTo(...getCoordinates(points[0].x, points[0].y));
+    ctx.moveTo(points[0].x, points[0].y);
 
     if (points.length == 2) {
-      ctx.lineTo(...getCoordinates(points[0].x, points[0].y));
+      ctx.lineTo(points[1].x, points[1].y);
     } else if (points.length > 2) {
       for (let i = 1; i < points.length - 1; i++) {
         const midX = (points[i].x + points[i + 1].x) / 2;
         const midY = (points[i].y + points[i + 1].y) / 2;
 
         // curve to avoid jagged lines when drawing fast
-        ctx.quadraticCurveTo(
-          ...getCoordinates(points[i].x, points[i].y),
-          ...getCoordinates(midX, midY),
-        );
+        ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
       }
+      const lastPoint = points[points.length - 1];
+      ctx.lineTo(lastPoint.x, lastPoint.y);
     }
 
     ctx.stroke();
@@ -312,8 +309,13 @@ const render = () => {
 // draw if app logic allows, render
 const tryDraw = (e) => {
   e.preventDefault();
+  updateCanvasRect();
   if (isDrawing) {
-    draw(e.clientX - rect.left, e.clientY - rect.top);
+    // store canvas coordinates so resizing cannot move earlier stroke points
+    draw(
+      (e.clientX - rect.left) * scale,
+      (e.clientY - rect.top) * (canvas.height / rect.height),
+    );
 
     requestAnimationFrame(render);
   }
