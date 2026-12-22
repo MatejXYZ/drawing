@@ -1,55 +1,55 @@
-### Popis
+# Drawing
 
-Cílem projektu je vytvořit jednoduchý editor pro kresbu s lokálním úložištěm obrázků.
-Editor je vytvořen přes canvas a pointer události, galerie přes IndexedDB, aplikace podporuje navigaci mezi editorem a historií.
-Kresba podporuje změnu barvy a velikosti štětce. Obrázky lze v galerii rozkliknout anebo smazat
+A small personal drawing app built with HTML, CSS, and vanilla JavaScript. No build step or backend is needed.
 
-### Postup
+**[Open the live app → drawing-opal-kappa.vercel.app](https://drawing-opal-kappa.vercel.app/)**
 
-Aplikace je rozdělená do několika jednoduchých modulů. `js/editor.js` řeší kreslení do canvasu a ovládací prvky editoru,
-`js/gallery.js` vykresluje uložené obrázky a obsluhuje modal, `js/navigation.js` přepíná jednotlivé stránky přes URL parametr
-a `js/database.js` ukládá obrázky do IndexedDB.
+## Features
 
-### Funkčnost
+- Draw with a mouse, pen, or touch. Change the brush color and size, or use the eraser.
+- Clear the canvas and undo the clear before drawing again.
+- Save drawings to a local gallery or download the current canvas as a PNG.
+- Open saved drawings in a detail view, browse with arrows, and delete them.
+- Switch between Editor and Gallery with links or browser back/forward buttons.
 
-- kreslení do canvasu pomocí pointer událostí
-- změna barvy a velikosti štětce
-- přepínání mezi štětcem a gumou
-- uložení obrázku do galerie v IndexedDB
-- stažení obrázku jako `.png`
-- otevření obrázku v galerii a jeho smazání
-- navigace mezi editorem a galerií včetně tlačítek zpět/vpřed
-- indikace offline stavu a zvuková odezva po akci
+## Run locally
 
-### Spuštění
+From the project folder, run:
 
-např. `python3 -m http.server 8000`.
+```sh
+python3 -m http.server 8000
+```
 
-### Nasazeno
+Open [localhost:8000/index.html](http://localhost:8000/index.html) in a modern browser. Node.js is only needed for tests.
 
-https://simecmat.site/
+## Tests
 
-### Kde a jak jsem se pokusil splnit požadavky ("/" značí že nepotřebuje vysvětlení)
+Install Node.js and Python 3, then run:
 
-| Kategorie   | Požadavek                                                           | Kde / jak je řešen                                                                                                                                                                                                                                                    |
-| ----------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dokumentace | cíl projektu, postup, popis funkčnosti, komentáře ve zdrojovém kódu | /                                                                                                                                                                                                                                                                     |
-| HTML5       | validní použití HTML5 doctype                                       | Validátor prošel editor i gallery.                                                                                                                                                                                                                                    |
-| HTML5       | sémantické značky                                                   | Nebudu hodnotit.                                                                                                                                                                                                                                                      |
-| HTML5       | grafika - SVG / Canvas                                              | /                                                                                                                                                                                                                                                                     |
-| HTML5       | média - audio/video                                                 | V `index.html` je `<audio id="editor-action-sound">` se zvukem akce.                                                                                                                                                                                                  |
-| HTML5       | formulářové prvky, validace, typy, placeholder, autofocus           | `index.html` používá `color`, `range`, `number`, `radio`; `js/editor.js` řeší validaci přes `min`, `max`, `required`, `setCustomValidity()`, `reportValidity()`. `size2` má `placeholder`, slider má `autofocus`.                                                        |
-| CSS         | pokročilé selektory, pseudotřídy, kombinátory                       | V `css/common.css`, `css/editor.css`, `css/gallery.css`, `css/nav.css` jsou např. `*::before`, `*:not(dialog)`, `nav > a`, `label[for="brush"]`, `:hover`, `:focus-visible`, `:disabled`.                                                                                             |
-| CSS         | CSS3 transformace 2D/3D                                             | např. `transform: translate(...)` u toastu v `css/common.css`.                                                                                                                                                                                                            |
-| CSS         | CSS3 transitions / animations                                       | /                                                                                                                                                                                                                                                                     |
-| CSS         | media queries                                                       | /                                                                                                                                                                                                                                                                     |
-| CSS         | nested CSS                                                          | /                                                                                                                                                                                                                                                                     |
-| JavaScript  | OOP přístup, prototypová dědičnost, jmenné prostory                 | OOP je hlavně v `js/gallery.js` přes `class GalleryModal` a `class GalleryItem extends HTMLElement`; dědičnost je vidět právě na webové komponentě. Jako jednoduché rozdělení odpovědností slouží ES moduly (`js/editor.js`, `js/gallery.js`, `js/navigation.js`, `js/database.js`). |
-| JavaScript  | použití frameworku nebo knihovny                                    | Úmyslně nepoužito.                                                                                                                                                                                                                                                    |
-| JavaScript  | použití pokročilých JS API                                          | `js/database.js` používá IndexedDB a `localStorage`; `js/editor.js` používá Canvas API, Pointer Events a export obrázku; `js/gallery.js` používá `URL.createObjectURL()`; `js/navigation.js` pracuje s History API a stavem připojení.                                            |
-| JavaScript  | funkční historie                                                    | `js/navigation.js` používá `history.pushState()` a `popstate`, takže fungují tlačítka zpět/vpřed mezi `?page=index` a `?page=gallery`.                                                                                                                                   |
-| JavaScript  | ovládání médií                                                      | `js/toast.js` přehrává zvuk přes `audio.play()` po úspěšné akci.                                                                                                                                                                                                         |
-| JavaScript  | offline aplikace                                                    | `js/navigation.js` reaguje na `online` / `offline` události a ukazuje `#offline-indicator`.                                                                                                                                                                              |
-| JavaScript  | práce s SVG                                                         | `js/editor.js` vytváří SVG kurzor dynamicky přes `document.createElementNS(...)` a mění jeho atributy podle velikosti štětce.                                                                                                                                            |
-| JavaScript  | webová komponenta                                                   | `js/gallery.js` definuje vlastní element `gallery-item`.                                                                                                                                                                                                                 |
-| Ostatní     |                                                                     | Nebudu hodnotit                                                                                                                                                                                                                                                       |
+```sh
+npm ci
+npx playwright install --with-deps chromium
+npm test
+```
+
+Playwright starts its own server on port 8001 and uses isolated browser storage, keeping personal drawings separate. The browser tests also run in GitHub Actions on pushes and pull requests.
+
+## Storage, offline use, and updates
+
+Saved drawings stay in IndexedDB in the same browser profile and site address. localStorage tracks image IDs. There is no upload or sync. Saved drawings survive reloads, but deleting them or clearing site data removes them. Download PNG copies to keep a backup.
+
+An unsaved canvas survives switching views, including back/forward navigation. Reloading or closing the page loses it. Saving successfully clears the canvas and opens the saved drawing. Downloading leaves the canvas unchanged.
+
+Once the app has loaded, keep the tab open to draw, save, and browse offline. An indicator shows when the browser reports no connection. There is no service worker, so opening or reloading offline is not guaranteed. Reload while online to load app updates; saved drawings remain in browser storage.
+
+## Files
+
+- `index.html` — app layout and entry point.
+- `js/` — drawing, gallery, navigation, storage, and feedback modules.
+- `css/` — shared styles and styles for each view.
+- `assets/` — icons, feedback sound, and the screenshot below.
+- `tests/` — Playwright browser regressions; `.github/workflows/` runs them in CI.
+
+## Screenshot
+
+![Editor with brush controls and a landscape drawn on the canvas](assets/screenshot.png)
