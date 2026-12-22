@@ -3,6 +3,7 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
+  padding-bottom: 48px;
 }
 
 #gallery > .section-heading {
@@ -63,6 +64,7 @@
   & > .icon {
     display: none;
     background-image: url(../assets/glass.svg);
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
     width: 32px;
     height: 32px;
     position: absolute;
@@ -111,13 +113,19 @@
   & > .gallery-item__delete {
     display: none;
     background-color: var(--primary);
-    color: var(--text);
+    color: var(--bg);
     position: absolute;
     top: 10px;
     right: 10px;
     z-index: 1;
     padding: 4px;
     border-radius: 999px;
+    min-height: 0;
+
+    & > svg {
+      width: 24px;
+      height: 24px;
+    }
 
     &:hover {
       background-color: var(--primary-hover);
@@ -129,9 +137,15 @@
   margin-inline: auto;
   padding: 0;
   width: 100%;
-  max-width: 800px;
+  max-width: min(800px, calc(100dvh - 32px));
   background: transparent;
   border: none;
+
+  @media screen and (min-width: 1000px) {
+    max-width: min(944px, calc(100dvh + 112px));
+    padding-inline: 72px;
+  }
+
   &::backdrop {
     background: rgba(3, 11, 14, 0.82);
     backdrop-filter: blur(6px);
@@ -161,24 +175,43 @@
 
 .gallery-modal__delete {
   left: 12px;
+
+  & > svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media screen and (min-width: 1000px) {
+  .gallery-modal__close {
+    right: -60px;
+  }
+
+  .gallery-modal__delete {
+    left: -60px;
+    right: auto;
+  }
 }
 
 .gallery-modal__nav {
+  --button-glow: #fff;
+  --button-depth: 0 10px 24px var(--shadow);
   position: absolute;
   top: 50%;
   z-index: 1;
   width: 40px;
   height: 40px;
+  min-height: 0;
   justify-content: center;
   padding: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
+  background-color: rgba(255, 255, 255, 0.92);
+  background-image: none;
   color: #12191c;
-  box-shadow: 0 10px 24px var(--shadow);
   transform: translateY(-50%);
 
   &:hover {
-    background: #fff;
+    background-color: #fff;
   }
 
   &:disabled {
@@ -197,15 +230,14 @@
   }
 }
 
-.gallery-modal__nav--previous,
-.gallery-modal__nav--next {
-  position: fixed;
-}
-
 .gallery-modal__nav--previous {
   left: 24px;
   @media screen and (max-width: 650px) {
     left: 16px;
+  }
+
+  @media screen and (min-width: 1000px) {
+    left: -56px;
   }
 }
 
@@ -213,6 +245,10 @@
   right: 24px;
   @media screen and (max-width: 650px) {
     right: 16px;
+  }
+
+  @media screen and (min-width: 1000px) {
+    right: -56px;
   }
 }
 

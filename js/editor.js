@@ -118,6 +118,9 @@ clearButton.addEventListener("click", () => {
   }
   clearCanvas();
   undoClearButton.hidden = false;
+  if (window.matchMedia("(max-width: 650px)").matches) {
+    undoClearButton.focus({ preventScroll: true });
+  }
 });
 
 undoClearButton.addEventListener("click", () => {
@@ -255,22 +258,21 @@ sizeInput2.addEventListener("change", (e) => {
 updateBrushSize(defaultSize);
 
 // 1 tool can be active at a time, either Brush or Eraser
-const brushRadio = document.querySelector("input[id=brush]");
-const brushRadioLabel = document.querySelector("label[for=brush]");
-const eraserRadio = document.querySelector("input[id=eraser]");
-const eraserRadioLabel = document.querySelector("label[for=eraser]");
-brushRadio.checked = true;
-brushRadioLabel.classList.toggle("active", true);
-eraserRadioLabel.classList.toggle("active", false);
-brushRadio.addEventListener("change", (e) => {
+const brushButton = document.querySelector("#brush");
+const eraserButton = document.querySelector("#eraser");
+brushButton.addEventListener("click", () => {
   isEraser = false;
-  brushRadioLabel.classList.toggle("active", true);
-  eraserRadioLabel.classList.toggle("active", false);
+  brushButton.classList.toggle("active", true);
+  eraserButton.classList.toggle("active", false);
+  brushButton.setAttribute("aria-pressed", "true");
+  eraserButton.setAttribute("aria-pressed", "false");
 });
-eraserRadio.addEventListener("change", (e) => {
+eraserButton.addEventListener("click", () => {
   isEraser = true;
-  brushRadioLabel.classList.toggle("active", false);
-  eraserRadioLabel.classList.toggle("active", true);
+  brushButton.classList.toggle("active", false);
+  eraserButton.classList.toggle("active", true);
+  brushButton.setAttribute("aria-pressed", "false");
+  eraserButton.setAttribute("aria-pressed", "true");
 });
 
 // save image to db
@@ -387,7 +389,7 @@ export const showEditor = () => {
   updateCanvasRect();
 
   requestAnimationFrame(() => {
-    sizeInput.focus({ preventScroll: true });
+    sizeInput2.focus({ preventScroll: true });
   });
 };
 

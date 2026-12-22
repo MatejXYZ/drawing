@@ -3,8 +3,12 @@ canvas {
   touch-action: none;
   user-select: none;
   overscroll-behavior: contain;
-  max-width: 650px;
+  max-width: clamp(160px, calc(100dvh - 240px), 600px);
   cursor: none;
+
+  @media screen and (max-width: 1000px) {
+    max-width: clamp(160px, calc(100dvh - 300px), 600px);
+  }
 
   box-shadow:
     0 0 4px 1px rgba(255, 255, 255, 0.1),
@@ -46,13 +50,16 @@ canvas {
 }
 
 form {
+  --button-glow: var(--muted);
+  --surface-highlight: 0.14;
+  --surface-shade: 0.1;
   width: 100%;
-  margin: 24px 0;
+  margin: 16px 0;
   user-select: none;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  row-gap: 12px;
+  row-gap: 8px;
   justify-content: center;
   align-items: flex-start;
 
@@ -88,71 +95,223 @@ form {
 
   & .size {
     display: flex;
-    border: solid 1px var(--border);
+    align-items: center;
+    height: 40px;
+    border: solid 2px var(--border);
     border-radius: 8px;
     background-color: var(--surface);
-    box-shadow: 0 0 4px 8px var(--shadow);
     overflow: hidden;
+
+    & input:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  & input[type="color"] {
+    width: 48px;
+    height: 40px;
+    padding: 6px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--surface);
+    cursor: pointer;
+
+    &::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    &::-webkit-color-swatch {
+      border: none;
+      border-radius: 4px;
+    }
+
+    &::-moz-color-swatch {
+      border: none;
+      border-radius: 4px;
+    }
+  }
+
+  & input[type="number"] {
+    width: 72px;
+    height: 100%;
+    padding: 0 8px;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background-color: transparent;
+    color: var(--text);
+    font-size: 16px;
   }
 
   & input[type="range"] {
+    margin: 0 8px;
+    accent-color: var(--primary);
     @media screen and (max-width: 650px) {
       width: 124px;
     }
   }
-}
 
-input[type="radio"] {
-  display: none;
+  & input[type="color"],
+  & .size {
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  & input[type="color"]:hover,
+  & .size:hover {
+    background-color: var(--surface-2);
+    border-color: var(--muted);
+  }
 }
 
 label {
   color: var(--text);
 }
 
-label[for="eraser"],
-label[for="brush"],
+.tools button,
 .canvas-actions button {
+  --button-glow: var(--muted);
+  --content-glow: currentColor;
   cursor: pointer;
-  border-radius: 4px;
-  padding: 4px;
-  display: inline-block;
-  box-shadow: 0px 0px 8px 4px var(--shadow);
-  transition: all 0.3s;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  min-width: 40px;
+  min-height: 40px;
+  height: 40px;
+  padding: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--surface);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    text-shadow 0.2s;
   color: var(--muted);
 
   &.active {
+    --button-glow: var(--primary);
     background-color: var(--surface-2);
+    border-color: var(--primary);
     color: var(--primary);
   }
 
   &:hover {
     background-color: var(--surface-2);
+    border-color: var(--muted);
     color: var(--text);
   }
 
   &.active:hover {
     background-color: var(--surface-2);
+    border-color: var(--primary-hover);
     color: var(--primary-hover);
+  }
+
+  & > svg {
+    width: 22px;
+    height: 22px;
   }
 }
 
 .canvas-actions button {
-  background-color: transparent;
   font-size: 14px;
   font-weight: normal;
-  min-height: 40px;
 }
 
 .canvas-actions > div {
   position: relative;
 }
 
+form .tools > div {
+  position: relative;
+  gap: 0;
+  flex-wrap: nowrap;
+}
+
+#brush {
+  border-radius: 8px 0 0 8px;
+}
+
+#eraser {
+  margin-left: -1px;
+  border-radius: 0 8px 8px 0;
+}
+
+.tools button.active,
+.tools button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
 #undo-clear {
   position: absolute;
-  left: calc(100% + 8px);
   top: 0;
+  left: 38px;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  color: var(--primary);
   white-space: nowrap;
+  transform-origin: left center;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    text-shadow 0.2s,
+    opacity 0.15s,
+    transform 0.15s,
+    display 0.15s allow-discrete;
+
+  &[hidden] {
+    pointer-events: none;
+    opacity: 0;
+    transform: scaleX(0.85);
+  }
+
+  &:hover {
+    color: var(--primary-hover);
+  }
+
+  @starting-style {
+    opacity: 0;
+    transform: scaleX(0.85);
+  }
+}
+
+#clear {
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    border-radius 0.15s;
+}
+
+.canvas-actions > div:has(#undo-clear:not([hidden])) > #clear {
+  border-radius: 8px 0 0 8px;
+}
+
+.canvas-actions > div:has(#undo-clear:not([hidden])) {
+  &:hover > button,
+  &:has(:focus-visible) > button {
+    border-color: var(--muted);
+  }
+}
+
+#clear:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #clear,
+  #undo-clear {
+    transition: none;
+  }
 }
 
 .canvas-control {
@@ -160,14 +319,87 @@ label[for="brush"],
   display: flex;
   flex-direction: row;
   justify-content: center;
-  margin-top: 24px;
+  margin-top: 16px;
 
   & > button {
     margin: 0 4px;
     display: flex;
 
     & > svg {
-      margin-left: 4px;
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
     }
+  }
+}
+
+#download {
+  --surface-highlight: 0.26;
+  --surface-shade: 0.18;
+  --button-glow: var(--muted);
+  --content-glow: currentColor;
+  background-color: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+
+  &:hover {
+    background-color: var(--surface-2);
+    border-color: var(--muted);
+  }
+}
+
+@media screen and (max-width: 650px) {
+  form {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-inline: 8px;
+
+    & > fieldset {
+      margin: 0;
+      flex-shrink: 0;
+
+      & > legend {
+        font-size: 14px;
+      }
+    }
+
+    & .size {
+      height: 36px;
+    }
+
+    & input[type="color"] {
+      width: 40px;
+      height: 36px;
+      padding: 5px;
+    }
+
+    & input[type="range"] {
+      width: clamp(64px, calc(100vw - 256px), 96px);
+      margin-inline: 4px;
+    }
+
+    & input[type="number"] {
+      width: 56px;
+      padding-inline: 4px;
+    }
+  }
+
+  .tools button,
+  .canvas-actions button {
+    min-width: 36px;
+    min-height: 36px;
+    height: 36px;
+    padding: 5px;
+  }
+
+  #undo-clear {
+    left: 0;
+    width: 48px;
+    padding-inline: 5px;
+    border-radius: 8px;
+  }
+
+  .canvas-actions > div:has(#undo-clear:not([hidden])) > #clear {
+    visibility: hidden;
   }
 }

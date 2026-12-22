@@ -28,22 +28,77 @@
 
 body {
   background-color: var(--bg);
-  color: var(--contrast);
+  color: var(--text);
   font-size: 16px;
   border-color: var(--border);
 }
 
+button,
+nav > a {
+  --button-glow: var(--primary);
+  --content-glow: var(--button-glow);
+  --button-depth: 0 0 0 transparent;
+  text-shadow:
+    0 0 6px color-mix(in srgb, var(--content-glow) 65%, transparent),
+    0 0 12px color-mix(in srgb, var(--content-glow) 30%, transparent);
+  &:hover,
+  &:focus-visible {
+    text-shadow:
+      0 0 8px color-mix(in srgb, var(--content-glow) 85%, transparent),
+      0 0 14px color-mix(in srgb, var(--content-glow) 45%, transparent);
+  }
+
+  & > svg {
+    filter: drop-shadow(
+      0 0 4px color-mix(in srgb, var(--content-glow) 70%, transparent)
+    );
+  }
+}
+
+button,
+form .size,
+form input[type="color"] {
+  background-image: linear-gradient(
+    140deg,
+    rgba(155, 162, 255, var(--surface-highlight, 0.32)),
+    transparent 45%,
+    rgba(43, 38, 92, var(--surface-shade, 0.22))
+  );
+  box-shadow:
+    var(--button-depth, 0 0 0 transparent),
+    0 0 12px color-mix(in srgb, var(--button-glow) 28%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--button-glow) 15%, transparent);
+
+  &:hover,
+  &:focus-visible,
+  &:has(input:focus-visible) {
+    box-shadow:
+      var(--button-depth, 0 0 0 transparent),
+      0 0 18px color-mix(in srgb, var(--button-glow) 42%, transparent),
+      inset 0 0 8px color-mix(in srgb, var(--button-glow) 22%, transparent);
+  }
+}
+
 button {
+  --content-glow: color-mix(in srgb, currentColor 40%, transparent);
   display: flex;
   align-items: center;
-  transition: all 0.3s;
-  padding: 16px 24px;
-  font-size: 24px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    text-shadow 0.2s;
+  padding: 10px 16px;
+  font-size: 16px;
   font-weight: bold;
   background-color: var(--primary);
-  color: var(--text);
-  border-radius: 16px;
-  border: none;
+  color: var(--bg);
+  border-radius: 8px;
+  border: 1px solid transparent;
   cursor: pointer;
 
   &:hover {
@@ -51,9 +106,15 @@ button {
   }
 
   @media screen and (max-width: 650px) {
-    padding: 8px 12px;
-    font-size: 16px;
+    padding: 10px 12px;
   }
+}
+
+button:focus-visible,
+input:focus-visible,
+nav > a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 
 main {

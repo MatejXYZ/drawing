@@ -3,6 +3,8 @@ import { test, expect } from "@playwright/test";
 test("short strokes stay at the correct coordinates after scrolling and resizing", async ({ page }) => {
   await page.route("https://fonts.googleapis.com/**", (route) => route.abort());
   await page.goto("/index.html?page=index");
+  // keep scroll coverage when the editor fits the viewport
+  await page.addStyleTag({ content: "body { padding-bottom: 240px; }" });
   const canvas = page.locator("canvas");
   const size = await canvas.evaluate((canvas) => ({
     width: canvas.width,
