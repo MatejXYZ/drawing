@@ -61,7 +61,14 @@
   cursor: pointer;
   outline: none;
 
-  & > .icon {
+  & > .gallery-item__open {
+    all: unset;
+    display: block;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  & > .gallery-item__open > .icon {
     display: none;
     background-image: url(../assets/glass.svg);
     filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
@@ -74,13 +81,13 @@
   }
 
   &:hover {
-    & > .icon {
+    & > .gallery-item__open > .icon {
       display: block;
       @media screen and (max-width: 650px) {
         display: none;
       }
     }
-    & > img {
+    & > .gallery-item__open > img {
       filter: brightness(0.5);
       @media screen and (max-width: 650px) {
         filter: none;
@@ -95,7 +102,7 @@
     }
   }
 
-  &:focus-visible {
+  & > .gallery-item__open:focus-visible {
     & > .icon {
       display: block;
     }
@@ -105,7 +112,7 @@
     }
   }
 
-  & > img {
+  & > .gallery-item__open > img {
     width: 100%;
     display: block;
   }

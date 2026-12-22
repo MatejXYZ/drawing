@@ -113,7 +113,7 @@ class GalleryModal {
     this.syncNavigation();
 
     if (focusTarget?.isConnected) {
-      focusTarget.focus();
+      focusTarget.openButton.focus();
     }
   }
   handleDelete() {
@@ -203,26 +203,28 @@ class GalleryItem extends HTMLElement {
     this.imageUrl = "";
     this.imageAlt = "";
     this.imageId = "";
+    this.openButton = document.createElement("button");
     this.icon = document.createElement("div");
     this.img = document.createElement("img");
     this.deleteButton = document.createElement("button");
 
+    this.openButton.type = "button";
+    this.openButton.className = "gallery-item__open";
     this.icon.className = "icon";
+    this.icon.setAttribute("aria-hidden", "true");
     this.deleteButton.type = "button";
     this.deleteButton.className = "gallery-item__delete";
     this.deleteButton.setAttribute("aria-label", "Delete drawing");
 
     this.deleteButton.innerHTML = deleteIcon;
-    this.addEventListener("click", this.handleActivate);
-    this.addEventListener("keydown", this.handleKeydown);
+    this.openButton.addEventListener("click", this.handleActivate);
     this.deleteButton.addEventListener("click", this.handleDelete);
   }
 
   connectedCallback() {
-    this.tabIndex = 0;
-
     if (!this.img.isConnected) {
-      this.append(this.icon, this.img, this.deleteButton);
+      this.openButton.append(this.icon, this.img);
+      this.append(this.openButton, this.deleteButton);
     }
 
     this.sync();
@@ -248,15 +250,6 @@ class GalleryItem extends HTMLElement {
         },
       }),
     );
-  };
-
-  handleKeydown = (event) => {
-    if (event.target !== this) return;
-
-    if (event.key !== "Enter" && event.key !== " ") return;
-
-    event.preventDefault();
-    this.handleActivate();
   };
 
   handleDelete = (event) => {
@@ -293,6 +286,7 @@ class GalleryItem extends HTMLElement {
   sync() {
     if (!this.isConnected || !this.imageUrl) return;
 
+    this.openButton.setAttribute("aria-label", `Open drawing ${this.imageId}`);
     this.img.src = this.imageUrl;
     this.img.id = `image${this.imageId}`;
     this.img.alt = this.imageAlt;
