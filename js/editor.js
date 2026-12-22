@@ -98,8 +98,11 @@ updateCanvasRect();
 let isDrawing = false;
 
 let points = [];
+let renderFrame = null;
 
 const clearCanvas = () => {
+  cancelAnimationFrame(renderFrame);
+  renderFrame = null;
   isDrawing = false;
   points = [];
   ctx.fillStyle = backgroundColor;
@@ -190,6 +193,8 @@ canvas.addEventListener("pointerleave", () => {
 
 // drawing pointer events
 const finishStroke = () => {
+  cancelAnimationFrame(renderFrame);
+  renderFrame = null;
   render();
   points = [];
   isDrawing = false;
@@ -434,7 +439,12 @@ const tryDraw = (e) => {
       (e.clientY - rect.top) * (canvas.height / rect.height),
     );
 
-    requestAnimationFrame(render);
+    if (renderFrame === null) {
+      renderFrame = requestAnimationFrame(() => {
+        renderFrame = null;
+        render();
+      });
+    }
   }
 };
 
