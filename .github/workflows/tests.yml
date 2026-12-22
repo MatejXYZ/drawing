@@ -15,4 +15,16 @@ jobs:
           node-version: "26"
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npm test -- --reporter=list,junit
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit.xml
+      - name: Test results
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v3
+        with:
+          name: Browser tests
+          path: test-results/junit.xml
+          reporter: java-junit
+          use-actions-summary: "true"
+          list-tests: all
+          collapsed: never
