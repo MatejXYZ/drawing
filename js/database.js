@@ -74,9 +74,14 @@ export const loadImages = (onload, onerror = console.error) => {
     try {
       tx = req.result.transaction(storeId, "readonly");
     } catch (error) {
+      req.result.close();
       return onerror(error);
     }
-    tx.onabort = () => onerror(tx.error || new Error("Loading images aborted"));
+    tx.oncomplete = () => req.result.close();
+    tx.onabort = () => {
+      req.result.close();
+      onerror(tx.error || new Error("Loading images aborted"));
+    };
     const store = tx.objectStore(storeId);
 
     const keysReq = store.getAllKeys();
