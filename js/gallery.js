@@ -265,25 +265,29 @@ class GalleryItem extends HTMLElement {
   };
 
   deleteImage = (ondone) => {
-    deleteImageFromDB(this.imageId, () => {
-      const urlIndex = galleryUrls.indexOf(this.imageUrl);
+    deleteImageFromDB(
+      this.imageId,
+      () => {
+        const urlIndex = galleryUrls.indexOf(this.imageUrl);
 
-      URL.revokeObjectURL(this.imageUrl);
+        URL.revokeObjectURL(this.imageUrl);
 
-      if (urlIndex !== -1) {
-        galleryUrls.splice(urlIndex, 1);
-      }
+        if (urlIndex !== -1) {
+          galleryUrls.splice(urlIndex, 1);
+        }
 
-      this.remove();
-      syncEmptyState();
-      showSuccessFeedback("Deleted image");
+        this.remove();
+        syncEmptyState();
+        showSuccessFeedback("Deleted image");
 
-      if (ondone) {
-        ondone();
-      }
-    }, (error) => {
-      showErrorFeedback("Couldn't delete drawing. Try again.", error);
-    });
+        if (ondone) {
+          ondone();
+        }
+      },
+      (error) => {
+        showErrorFeedback("Couldn't delete drawing. Try again.", error);
+      },
+    );
   };
 
   sync() {
@@ -318,23 +322,30 @@ export const showGallery = (imageId) => {
   emptyStateMessage.textContent = "No saved drawings yet.";
   emptyStateMessage.style.display = "block";
 
-  loadImages((id, url) => {
-    const item = document.createElement("gallery-item");
-    const alt = `Illustration ${id}`;
+  loadImages(
+    (id, url) => {
+      if ([...container.children].some((item) => item.imageId === id)) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      const item = document.createElement("gallery-item");
+      const alt = `Illustration ${id}`;
 
-    galleryUrls.push(url);
-    item.data = { id, url, alt };
-    container.appendChild(item);
-    syncEmptyState();
-    if (String(id) === imageId) {
-      galleryModal.open(item, url, alt, false);
-    }
-    galleryModal.syncNavigation();
-  }, (error) => {
-    emptyStateMessage.textContent = "Couldn't load drawings. Try reloading.";
-    emptyStateMessage.style.display = "block";
-    showErrorFeedback("Couldn't load drawings. Try reloading.", error);
-  });
+      galleryUrls.push(url);
+      item.data = { id, url, alt };
+      container.appendChild(item);
+      syncEmptyState();
+      if (String(id) === imageId) {
+        galleryModal.open(item, url, alt, false);
+      }
+      galleryModal.syncNavigation();
+    },
+    (error) => {
+      emptyStateMessage.textContent = "Couldn't load drawings. Try reloading.";
+      emptyStateMessage.style.display = "block";
+      showErrorFeedback("Couldn't load drawings. Try reloading.", error);
+    },
+  );
 };
 
 export const hideGallery = () => {
