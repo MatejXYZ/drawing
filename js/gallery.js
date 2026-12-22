@@ -303,10 +303,13 @@ customElements.define("gallery-item", GalleryItem);
 
 const galleryUrls = [];
 const galleryModal = new GalleryModal(container);
+let galleryLoad = 0;
+let requestedImageId;
 
 // navigation
 
 export const showGallery = (imageId) => {
+  requestedImageId = imageId;
   section.style.display = "flex";
   section.classList.toggle("hidden", false);
   if (!imageId) galleryModal.close();
@@ -322,9 +325,13 @@ export const showGallery = (imageId) => {
   emptyStateMessage.textContent = "No saved drawings yet.";
   emptyStateMessage.style.display = "block";
 
+  const currentLoad = ++galleryLoad;
   loadImages(
     (id, url) => {
-      if ([...container.children].some((item) => item.imageId === id)) {
+      if (
+        currentLoad !== galleryLoad ||
+        [...container.children].some((item) => item.imageId === id)
+      ) {
         URL.revokeObjectURL(url);
         return;
       }
@@ -335,12 +342,13 @@ export const showGallery = (imageId) => {
       item.data = { id, url, alt };
       container.appendChild(item);
       syncEmptyState();
-      if (String(id) === imageId) {
+      if (String(id) === requestedImageId) {
         galleryModal.open(item, url, alt, false);
       }
       galleryModal.syncNavigation();
     },
     (error) => {
+      if (currentLoad !== galleryLoad) return;
       emptyStateMessage.textContent = "Couldn't load drawings. Try reloading.";
       emptyStateMessage.style.display = "block";
       showErrorFeedback("Couldn't load drawings. Try reloading.", error);
@@ -349,6 +357,7 @@ export const showGallery = (imageId) => {
 };
 
 export const hideGallery = () => {
+  galleryLoad++;
   galleryModal.close();
   galleryUrls.forEach((url) => URL.revokeObjectURL(url));
   galleryUrls.length = 0;
