@@ -189,6 +189,13 @@ canvas.addEventListener("pointerleave", () => {
 });
 
 // drawing pointer events
+const finishStroke = () => {
+  render();
+  points = [];
+  isDrawing = false;
+  persistDraft();
+};
+
 canvas.addEventListener("pointerdown", (e) => {
   if (isRestoringDraft || isSaving) return;
   clearedImage = null;
@@ -201,11 +208,12 @@ canvas.addEventListener("pointerdown", (e) => {
 document.addEventListener("pointerup", (e) => {
   if (!isDrawing) return;
   tryDraw(e);
-  render();
-  points = [];
   canvas.releasePointerCapture(e.pointerId);
-  isDrawing = false;
-  persistDraft();
+  finishStroke();
+});
+canvas.addEventListener("pointercancel", () => {
+  if (!isDrawing) return;
+  finishStroke();
 });
 canvas.addEventListener("pointermove", (e) => {
   tryDraw(e);
