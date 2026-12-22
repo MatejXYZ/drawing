@@ -38,7 +38,7 @@ Playwright starts its own server on port 8001 and uses isolated browser storage,
 
 Saved drawings stay in IndexedDB in the same browser profile and site address. localStorage tracks image IDs. There is no upload or sync. Saved drawings survive reloads, but deleting them or clearing site data removes them. Download PNG copies to keep a backup.
 
-An unsaved canvas survives switching views, including back/forward navigation. Reloading or closing the page loses it. Saving successfully clears the canvas and opens the saved drawing. Downloading leaves the canvas unchanged.
+The current canvas is kept as a separate IndexedDB draft after each stroke and clear/undo action. Once stored, it survives reloads and closing the tab, and restores when the app loads. Saving moves it to the gallery, clears the canvas, and opens the saved drawing. Downloading leaves it unchanged. Storage failures or clearing site data can still lose the draft.
 
 Once the app has loaded, keep the tab open to draw, save, and browse offline. An indicator shows when the browser reports no connection. There is no service worker, so opening or reloading offline is not guaranteed. Reload while online to load app updates; saved drawings remain in browser storage.
 

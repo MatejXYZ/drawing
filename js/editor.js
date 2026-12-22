@@ -1,4 +1,4 @@
-import { ifReadyDB, saveBlobToDB } from "./database.js";
+import { ifReadyDB, loadDraft, saveDraft, saveBlobToDB } from "./database.js";
 import { showSuccessFeedback, showErrorFeedback } from "./toast.js";
 
 const editorPage = document.querySelector("#editor");
@@ -108,15 +108,59 @@ const clearCanvas = () => {
 
 clearCanvas();
 
+// keep one draft separate from saved gallery images
+let isRestoringDraft = true;
+let isSaving = false;
+let draftWrites = Promise.resolve();
+
+const exportCanvas = () =>
+  new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Canvas export returned no image"));
+    });
+  });
+
+loadDraft()
+  .then(async (blob) => {
+    if (!blob) return;
+    const image = await createImageBitmap(blob);
+    ctx.drawImage(image, 0, 0);
+    image.close();
+  })
+  .catch((error) => {
+    showErrorFeedback(
+      "Couldn't restore draft. Local storage may be unavailable.",
+      error,
+    );
+  })
+  .finally(() => {
+    isRestoringDraft = false;
+  });
+
+const persistDraft = () => {
+  // capture immediately but write in order so older exports cannot replace newer work
+  draftWrites = Promise.all([draftWrites, exportCanvas()])
+    .then(([, blob]) => saveDraft(blob))
+    .catch((error) => {
+      showErrorFeedback(
+        "Couldn't keep draft. Download a copy to keep your work.",
+        error,
+      );
+    });
+};
+
 const clearButton = document.querySelector("button#clear");
 const undoClearButton = document.querySelector("button#undo-clear");
 let clearedImage = null;
 
 clearButton.addEventListener("click", () => {
+  if (isRestoringDraft || isSaving) return;
   if (!clearedImage) {
     clearedImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
   }
   clearCanvas();
+  persistDraft();
   undoClearButton.hidden = false;
   if (window.matchMedia("(max-width: 650px)").matches) {
     undoClearButton.focus({ preventScroll: true });
@@ -124,8 +168,10 @@ clearButton.addEventListener("click", () => {
 });
 
 undoClearButton.addEventListener("click", () => {
+  if (isRestoringDraft || isSaving) return;
   if (!clearedImage) return;
   ctx.putImageData(clearedImage, 0, 0);
+  persistDraft();
   clearedImage = null;
   undoClearButton.hidden = true;
   clearButton.focus();
@@ -144,6 +190,7 @@ canvas.addEventListener("pointerleave", () => {
 
 // drawing pointer events
 canvas.addEventListener("pointerdown", (e) => {
+  if (isRestoringDraft || isSaving) return;
   clearedImage = null;
   undoClearButton.hidden = true;
   canvas.setPointerCapture(e.pointerId);
@@ -152,9 +199,13 @@ canvas.addEventListener("pointerdown", (e) => {
   tryDraw(e);
 });
 document.addEventListener("pointerup", (e) => {
-  if (isDrawing) tryDraw(e);
+  if (!isDrawing) return;
+  tryDraw(e);
+  render();
+  points = [];
   canvas.releasePointerCapture(e.pointerId);
   isDrawing = false;
+  persistDraft();
 });
 canvas.addEventListener("pointermove", (e) => {
   tryDraw(e);
@@ -282,29 +333,26 @@ const handleSaveError = (error) => {
   showErrorFeedback("Couldn't save drawing. Try again.", error);
 };
 
-saveButton.addEventListener("click", () => {
-  ifReadyDB(() => {
-    try {
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          handleSaveError(new Error("Canvas export returned no image"));
-          return;
-        }
-
-        saveBlobToDB(blob, (id) => {
-          clearCanvas();
-          clearedImage = null;
-          undoClearButton.hidden = true;
-          showSuccessFeedback("Saved to gallery");
-          document.dispatchEvent(new CustomEvent("drawing-saved", { detail: id }));
-        }, handleSaveError);
-      });
-    } catch (error) {
-      handleSaveError(error);
-    }
-  }, (error) => {
-    showErrorFeedback("Local storage is unavailable. Try reloading.", error);
-  });
+saveButton.addEventListener("click", async () => {
+  if (isRestoringDraft || isSaving) return;
+  isSaving = true;
+  try {
+    await draftWrites;
+    await new Promise((resolve, reject) => ifReadyDB(resolve, reject));
+    const blob = await exportCanvas();
+    const id = await new Promise((resolve, reject) => {
+      saveBlobToDB(blob, resolve, reject);
+    });
+    clearCanvas();
+    clearedImage = null;
+    undoClearButton.hidden = true;
+    showSuccessFeedback("Saved to gallery");
+    document.dispatchEvent(new CustomEvent("drawing-saved", { detail: id }));
+  } catch (error) {
+    handleSaveError(error);
+  } finally {
+    isSaving = false;
+  }
 });
 
 // download image to filesystem

@@ -1,10 +1,10 @@
 // init db storage
 
 const storeId = "s";
+const draftId = "wip";
 let db;
 let imageId;
 let imageIdError;
-let dbError;
 
 // keep id in storage so duplicates are avoided in next sessions
 try {
@@ -17,22 +17,41 @@ try {
   imageIdError = error;
 }
 
-try {
+const dbReady = new Promise((resolve, reject) => {
   const req = window.indexedDB.open("db", 1);
   req.onupgradeneeded = () => {
     if (!req.result.objectStoreNames.contains(storeId)) {
       req.result.createObjectStore(storeId);
     }
   };
-  req.onsuccess = () => (db = req.result);
-  req.onerror = () => {
-    dbError = req.error;
-    console.error(dbError);
+  req.onsuccess = () => {
+    db = req.result;
+    resolve(db);
   };
-} catch (error) {
-  dbError = error;
-  console.error(error);
-}
+  req.onerror = () => reject(req.error);
+});
+
+dbReady.catch(console.error);
+
+export const loadDraft = async () => {
+  const database = await dbReady;
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction(storeId, "readonly");
+    const req = tx.objectStore(storeId).get(draftId);
+    tx.oncomplete = () => resolve(req.result);
+    tx.onabort = () => reject(tx.error || new Error("Loading draft aborted"));
+  });
+};
+
+export const saveDraft = async (blob) => {
+  const database = await dbReady;
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction(storeId, "readwrite");
+    tx.objectStore(storeId).put(blob, draftId);
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error || new Error("Saving draft aborted"));
+  });
+};
 
 // fn that gets all images from db and calls callback on them
 export const loadImages = (onload, onerror = console.error) => {
@@ -66,6 +85,7 @@ export const loadImages = (onload, onerror = console.error) => {
       const keys = keysReq.result;
 
       keys.forEach((id) => {
+        if (id === draftId) return;
         const x = store.get(id);
 
         x.onsuccess = () => {
@@ -81,10 +101,9 @@ export const loadImages = (onload, onerror = console.error) => {
   };
 };
 
-// wrapper fn that checks db exists
+// wait until the database has opened
 export const ifReadyDB = (callback, onerror = console.error) => {
-  if (!db) return onerror(dbError || new Error("DB not ready"));
-  callback();
+  dbReady.then(callback, onerror);
 };
 
 export const saveBlobToDB = (blob, ondone, onerror = console.error) => {
@@ -96,6 +115,7 @@ export const saveBlobToDB = (blob, ondone, onerror = console.error) => {
     localStorage.setItem("idb-last-image", imageId);
     tx = db.transaction(storeId, "readwrite");
     tx.objectStore(storeId).put(blob, savedId);
+    tx.objectStore(storeId).delete(draftId);
   } catch (error) {
     return onerror(error);
   }
@@ -107,7 +127,7 @@ export const saveBlobToDB = (blob, ondone, onerror = console.error) => {
 };
 
 export const deleteImageFromDB = (id, ondone, onerror = console.error) => {
-  if (!db) return onerror(dbError || new Error("DB not ready"));
+  if (!db) return onerror(new Error("DB not ready"));
 
   let tx;
   try {
