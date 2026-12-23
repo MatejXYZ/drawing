@@ -141,16 +141,20 @@
 }
 
 .gallery-modal {
-  margin-inline: auto;
-  padding: 0;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 16px 80px;
   width: 100%;
-  max-width: min(800px, calc(100dvh - 32px));
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
   background: transparent;
   border: none;
 
-  @media screen and (min-width: 1000px) {
-    max-width: min(944px, calc(100dvh + 112px));
-    padding-inline: 72px;
+  &[open] {
+    display: grid;
+    place-items: center;
   }
 
   &::backdrop {
@@ -161,105 +165,129 @@
 
 .gallery-modal__content {
   width: 100%;
+  max-width: min(800px, calc(100dvh - 84px));
   position: relative;
-  background: var(--surface);
-  box-shadow: 0 8px 16px var(--shadow);
+  padding-top: 52px;
+}
+
+.gallery-modal button {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  color: var(--text);
+
+  & > svg {
+    width: 32px;
+    height: 32px;
+    filter: none;
+  }
+}
+
+.gallery-modal button[type="button"]:is(:hover, :focus-visible) {
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  color: var(--primary-hover);
+
+  & > svg {
+    filter:
+      drop-shadow(0 0 2px currentColor)
+      drop-shadow(0 0 6px color-mix(in srgb, currentColor 45%, transparent));
+  }
 }
 
 .gallery-modal__close,
 .gallery-modal__delete {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 44px;
-  height: 44px;
-  justify-content: center;
-  padding: 0;
-  border-radius: 999px;
-  font-size: 28px;
+  top: 0;
+  right: 0;
+  font-size: 40px;
+  font-weight: normal;
   line-height: 1;
 }
 
 .gallery-modal__delete {
-  left: 12px;
-
-  & > svg {
-    width: 24px;
-    height: 24px;
-  }
+  left: 0;
+  right: auto;
 }
 
-@media screen and (min-width: 1000px) {
-  .gallery-modal__close {
-    right: -60px;
-  }
-
-  .gallery-modal__delete {
-    left: -60px;
-    right: auto;
-  }
+.gallery-modal button.gallery-modal__close:is(:hover, :focus-visible) {
+  text-shadow:
+    0 0 2px currentColor,
+    0 0 6px color-mix(in srgb, currentColor 45%, transparent);
 }
 
 .gallery-modal__nav {
-  --button-glow: #fff;
-  --button-depth: 0 10px 24px var(--shadow);
-  position: absolute;
+  position: fixed;
   top: 50%;
   z-index: 1;
-  width: 40px;
-  height: 40px;
-  min-height: 0;
-  justify-content: center;
-  padding: 0;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.92);
-  background-image: none;
-  color: #12191c;
   transform: translateY(-50%);
-
-  &:hover {
-    background-color: #fff;
-  }
 
   &:disabled {
     opacity: 0;
     pointer-events: none;
   }
+}
 
-  & > svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  @media screen and (max-width: 650px) {
-    width: 36px;
-    height: 36px;
-  }
+.gallery-modal .gallery-modal__nav > svg {
+  width: 20px;
+  height: 20px;
 }
 
 .gallery-modal__nav--previous {
-  left: 24px;
-  @media screen and (max-width: 650px) {
-    left: 16px;
-  }
-
-  @media screen and (min-width: 1000px) {
-    left: -56px;
-  }
+  left: 8px;
 }
 
 .gallery-modal__nav--next {
-  right: 24px;
-  @media screen and (max-width: 650px) {
-    right: 16px;
-  }
-
-  @media screen and (min-width: 1000px) {
-    right: -56px;
-  }
+  right: 8px;
 }
 
 .gallery-modal__image {
   display: block;
   width: 100%;
+  touch-action: pan-y pinch-zoom;
+  background: var(--surface);
+  box-shadow: 0 8px 16px var(--shadow);
+}
+
+@media screen and (min-width: 651px) {
+  .gallery-modal .gallery-modal__nav {
+    width: 64px;
+    height: 64px;
+    min-height: 64px;
+  }
+
+  .gallery-modal .gallery-modal__nav > svg {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+  }
+}
+
+@media screen and (max-width: 650px) {
+  .gallery-modal {
+    padding-inline: 16px;
+  }
+
+  .gallery-modal__nav {
+    position: absolute;
+    top: calc(50% + 26px);
+  }
+
+  .gallery-modal .gallery-modal__nav > svg {
+    filter: drop-shadow(0 1px 3px #000);
+  }
+
+  .gallery-modal button.gallery-modal__nav:is(:hover, :focus-visible) > svg {
+    filter:
+      drop-shadow(0 1px 3px #000)
+      drop-shadow(0 0 2px currentColor)
+      drop-shadow(0 0 6px color-mix(in srgb, currentColor 45%, transparent));
+  }
 }

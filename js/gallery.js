@@ -10,8 +10,8 @@ const emptyStateMessage = section.querySelector(".gallery-empty");
 // icons
 
 const deleteIcon = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>`;
-const previousIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg>`;
-const nextIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg>`;
+const previousIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="320 -720 296 480" fill="currentColor"><path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z"/></svg>`;
+const nextIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="320 -720 296 480" fill="currentColor"><path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/></svg>`;
 
 // modal
 
@@ -26,6 +26,7 @@ class GalleryModal {
     this.nextButton = document.createElement("button");
     this.dialogImage = document.createElement("img");
     this.currentItem = null;
+    this.swipeStart = null;
 
     this.dialog.className = "gallery-modal";
     this.dialog.setAttribute("aria-label", "Drawing detail");
@@ -83,6 +84,15 @@ class GalleryModal {
     this.nextButton.addEventListener("click", this.boundHandleNext);
     this.dialog.addEventListener("click", this.boundHandleDialogClick);
     this.dialog.addEventListener("close", this.boundHandleDialogClose);
+    this.dialogImage.addEventListener("touchstart", (event) => {
+      this.handleTouchStart(event);
+    }, { passive: true });
+    this.dialogImage.addEventListener("touchend", (event) => {
+      this.handleTouchEnd(event);
+    }, { passive: true });
+    this.dialogImage.addEventListener("touchcancel", () => {
+      this.swipeStart = null;
+    }, { passive: true });
     document.addEventListener("keydown", this.boundHandleKeydown);
   }
 
@@ -108,6 +118,7 @@ class GalleryModal {
     }
 
     this.currentItem = null;
+    this.swipeStart = null;
     this.dialogImage.removeAttribute("src");
     this.dialogImage.alt = "";
     this.syncNavigation();
@@ -127,6 +138,21 @@ class GalleryModal {
   handleNext() {
     this.navigate(1);
   }
+  handleTouchStart(event) {
+    this.swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+  }
+  handleTouchEnd(event) {
+    const start = this.swipeStart;
+    this.swipeStart = null;
+    if (!start || event.touches.length || event.changedTouches.length !== 1) return;
+
+    const end = event.changedTouches[0];
+    const deltaX = end.clientX - start.clientX;
+    const deltaY = end.clientY - start.clientY;
+    if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY) * 1.5) return;
+
+    this.navigate(deltaX < 0 ? 1 : -1);
+  }
   handleKeydown(event) {
     if (!this.dialog.open) return;
 
@@ -141,6 +167,7 @@ class GalleryModal {
     }
   }
   open(item, url, alt, updateHistory = true) {
+    this.swipeStart = null;
     if (updateHistory) {
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.set("page", "gallery");
