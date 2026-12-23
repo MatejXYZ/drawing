@@ -27,10 +27,18 @@
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
   background-color: var(--bg);
   color: var(--text);
   font-size: 16px;
   border-color: var(--border);
+}
+
+body > nav,
+body > #offline-indicator {
+  flex-shrink: 0;
 }
 
 button,
@@ -119,6 +127,8 @@ nav > a:focus-visible {
 
 main {
   display: flex;
+  flex: 1;
+  min-height: 0;
   align-items: center;
   flex-direction: column;
 }

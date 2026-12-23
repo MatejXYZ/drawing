@@ -4,7 +4,7 @@ test("short strokes stay at the correct coordinates after scrolling and resizing
   await page.route("https://fonts.googleapis.com/**", (route) => route.abort());
   await page.goto("/index.html?page=index");
   // keep scroll coverage when the editor fits the viewport
-  await page.addStyleTag({ content: "body { padding-bottom: 240px; }" });
+  await page.addStyleTag({ content: "body { height: calc(100dvh + 240px); }" });
   const canvas = page.locator("canvas");
   const size = await canvas.evaluate((canvas) => ({
     width: canvas.width,
