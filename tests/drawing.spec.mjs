@@ -24,12 +24,10 @@ test("short strokes stay at the correct coordinates after scrolling and resizing
     await page.mouse.move(startX, startY);
     await page.mouse.down();
     await page.mouse.move(endX, startY);
-    // check the two-point stroke before release adds another point
-    await expect.poll(() => pixel(x + 20, y)).toEqual([0, 0, 0, 255]);
-    await expect.poll(() => pixel(x + 40, y)).toEqual([0, 0, 0, 255]);
-    expect(await pixel(x + 60, y)).toEqual([255, 255, 255, 255]);
     await page.mouse.up();
-    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await expect.poll(() => pixel(x + 20, y)).toEqual([0, 0, 0, 255]);
+    expect(await pixel(x + 40, y)).toEqual([0, 0, 0, 255]);
+    expect(await pixel(x + 60, y)).toEqual([255, 255, 255, 255]);
   };
 
   await drawStroke(200, 200);

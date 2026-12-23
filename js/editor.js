@@ -99,12 +99,14 @@ let isDrawing = false;
 
 let points = [];
 let renderFrame = null;
+let strokeStart = null;
 
 const clearCanvas = () => {
   cancelAnimationFrame(renderFrame);
   renderFrame = null;
   isDrawing = false;
   points = [];
+  strokeStart = null;
   ctx.fillStyle = backgroundColor;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 };
@@ -195,8 +197,9 @@ canvas.addEventListener("pointerleave", () => {
 const finishStroke = () => {
   cancelAnimationFrame(renderFrame);
   renderFrame = null;
-  render();
+  render(true);
   points = [];
+  strokeStart = null;
   isDrawing = false;
   persistDraft();
 };
@@ -208,6 +211,7 @@ canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
   isDrawing = true;
   points = [];
+  strokeStart = null;
   tryDraw(e);
 });
 document.addEventListener("pointerup", (e) => {
@@ -394,37 +398,41 @@ const draw = (x, y) => {
   points.push({ x, y });
 };
 
-// render from point array
-const render = () => {
+// Draw completed curves once; defer the unfinished tail until release.
+const render = (finish = false) => {
   if (points.length === 0) return;
 
-  let lColor = isEraser ? backgroundColor : color;
-  ctx.beginPath();
+  const strokeColor = isEraser ? backgroundColor : color;
+  strokeStart ??= points[0];
+  ctx.strokeStyle = strokeColor;
+  ctx.fillStyle = strokeColor;
+  ctx.lineWidth = brushSize;
 
-  if (points.length == 1) {
-    ctx.fillStyle = lColor;
-    ctx.arc(points[0].x, points[0].y, brushSize / 2, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    ctx.strokeStyle = lColor;
-    ctx.lineWidth = brushSize;
-    ctx.moveTo(points[0].x, points[0].y);
-
-    if (points.length == 2) {
-      ctx.lineTo(points[1].x, points[1].y);
-    } else if (points.length > 2) {
-      for (let i = 1; i < points.length - 1; i++) {
-        const midX = (points[i].x + points[i + 1].x) / 2;
-        const midY = (points[i].y + points[i + 1].y) / 2;
-
-        // curve to avoid jagged lines when drawing fast
-        ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
-      }
-      const lastPoint = points[points.length - 1];
-      ctx.lineTo(lastPoint.x, lastPoint.y);
+  if (points.length > 2) {
+    ctx.beginPath();
+    ctx.moveTo(strokeStart.x, strokeStart.y);
+    for (let i = 1; i < points.length - 1; i++) {
+      strokeStart = {
+        x: (points[i].x + points[i + 1].x) / 2,
+        y: (points[i].y + points[i + 1].y) / 2,
+      };
+      ctx.quadraticCurveTo(points[i].x, points[i].y, strokeStart.x, strokeStart.y);
     }
-
     ctx.stroke();
+    points = points.slice(-2);
+  }
+
+  const last = points[points.length - 1];
+  if (finish) {
+    ctx.beginPath();
+    if (strokeStart.x === last.x && strokeStart.y === last.y) {
+      ctx.arc(last.x, last.y, brushSize / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.moveTo(strokeStart.x, strokeStart.y);
+      ctx.lineTo(last.x, last.y);
+      ctx.stroke();
+    }
   }
 };
 
