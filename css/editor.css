@@ -63,7 +63,7 @@ form {
   justify-content: center;
   align-items: flex-start;
 
-  & > fieldset {
+  & fieldset {
     margin: 0 8px;
     padding: 0;
     border: 0;
@@ -163,6 +163,12 @@ form {
     background-color: var(--surface-2);
     border-color: var(--muted);
   }
+}
+
+.toolbar-tools {
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
 }
 
 label {
@@ -350,11 +356,11 @@ form .tools > div {
 
 @media screen and (max-width: 650px) {
   form {
-    flex-wrap: nowrap;
-    gap: 6px;
-    padding-inline: 8px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-inline: 16px;
 
-    & > fieldset {
+    & fieldset {
       margin: 0;
       flex-shrink: 0;
 
@@ -364,17 +370,17 @@ form .tools > div {
     }
 
     & .size {
-      height: 36px;
+      height: 44px;
     }
 
     & input[type="color"] {
-      width: 40px;
-      height: 36px;
-      padding: 5px;
+      width: 44px;
+      height: 44px;
+      padding: 6px;
     }
 
     & input[type="range"] {
-      width: clamp(64px, calc(100vw - 256px), 96px);
+      width: 124px;
       margin-inline: 4px;
     }
 
@@ -384,12 +390,20 @@ form .tools > div {
     }
   }
 
+  .toolbar-tools {
+    gap: 12px;
+  }
+
   .tools button,
   .canvas-actions button {
-    min-width: 36px;
-    min-height: 36px;
-    height: 36px;
-    padding: 5px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 7px;
+  }
+
+  .canvas-actions {
+    min-width: 48px;
   }
 
   #undo-clear {

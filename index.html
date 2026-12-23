@@ -39,42 +39,44 @@
                             autofocus placeholder="1-100" autocomplete="off" aria-label="Brush size value">
                     </div>
                 </fieldset>
-                <fieldset class="tools">
-                    <legend>Tool</legend>
-                    <div>
-                        <button id="brush" type="button" class="active" aria-label="Brush" aria-pressed="true">
-                            <svg xmlns="http://www.w3.org/2000/svg" height="32px" viewBox="0 -960 960 960" width="32px"
-                                fill="currentColor">
-                                <title>
-                                    Brush
-                                </title>
-                                <path
-                                    d="M223.33-118q-37.55 0-74.27-15-36.73-15-62.39-44.33 32-8 51-30.17t19-61.17q0-45.83 32.11-77.91 32.12-32.09 78-32.09 45.89 0 77.89 32.09 32 32.08 32 77.91Q376.67-204 332-161t-108.67 43Zm0-66.67q34.34 0 60.5-24.5 26.17-24.5 26.17-59.5 0-19-12.17-31.16Q285.67-312 266.67-312t-31.17 12.17q-12.17 12.16-12.17 31.16 0 33.67-7.5 52.34-7.5 18.66-25.83 27 5.67 1.33 16.67 3 11 1.66 16.66 1.66Zm230-171.33-96.66-100 370-370q13-13 29.83-13.5t30.83 13.5l37.34 37.33q14 14 13.66 31-.33 17-13.66 30.34L453.33-356Zm-186.66 87.33Z" />
-                            </svg>
-                        </button>
-                        <button id="eraser" type="button" aria-label="Eraser" aria-pressed="false">
-                            <svg xmlns="http://www.w3.org/2000/svg" height="32px" viewBox="0 -960 960 960" width="32px"
-                                fill="currentColor">
-                                <title>Eraser</title>
-                                <path
-                                    d="M690-240h190v80H610l80-80Zm-500 80-85-85q-23-23-23.5-57t22.5-58l440-456q23-24 56.5-24t56.5 23l199 199q23 23 23 57t-23 57L520-160H190Zm296-80 314-322-198-198-442 456 64 64h262Zm-6-240Z" />
-                            </svg>
-                        </button>
-                    </div>
-                </fieldset>
-                <fieldset class="canvas-actions">
-                    <legend>Clear</legend>
-                    <div>
-                        <button id="clear" type="button" aria-label="Clear canvas" title="Clear canvas">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="32px" width="32px"
-                                fill="currentColor" aria-hidden="true">
-                                <path
-                                    d="M15,18V16h4v2H15Zm0-8V8h7v2H15Zm0,4V12h6v2H15ZM3,8H2V6H6V4.5h4V6h4V8H13v9q0,0.82-0.59,1.41T11,19H5q-0.83,0-1.41-0.59T3,17V8ZM5,8v9h6V8H5ZM5,8v9V8Z" />
-                            </svg>
-                        </button>
-                        <button id="undo-clear" type="button" hidden>Undo</button>
-                    </div>
-                </fieldset>
+                <div class="toolbar-tools">
+                    <fieldset class="tools">
+                        <legend>Tool</legend>
+                        <div>
+                            <button id="brush" type="button" class="active" aria-label="Brush" aria-pressed="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="32px" viewBox="0 -960 960 960" width="32px"
+                                    fill="currentColor">
+                                    <title>
+                                        Brush
+                                    </title>
+                                    <path
+                                        d="M223.33-118q-37.55 0-74.27-15-36.73-15-62.39-44.33 32-8 51-30.17t19-61.17q0-45.83 32.11-77.91 32.12-32.09 78-32.09 45.89 0 77.89 32.09 32 32.08 32 77.91Q376.67-204 332-161t-108.67 43Zm0-66.67q34.34 0 60.5-24.5 26.17-24.5 26.17-59.5 0-19-12.17-31.16Q285.67-312 266.67-312t-31.17 12.17q-12.17 12.16-12.17 31.16 0 33.67-7.5 52.34-7.5 18.66-25.83 27 5.67 1.33 16.67 3 11 1.66 16.66 1.66Zm230-171.33-96.66-100 370-370q13-13 29.83-13.5t30.83 13.5l37.34 37.33q14 14 13.66 31-.33 17-13.66 30.34L453.33-356Zm-186.66 87.33Z" />
+                                </svg>
+                            </button>
+                            <button id="eraser" type="button" aria-label="Eraser" aria-pressed="false">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="32px" viewBox="0 -960 960 960" width="32px"
+                                    fill="currentColor">
+                                    <title>Eraser</title>
+                                    <path
+                                        d="M690-240h190v80H610l80-80Zm-500 80-85-85q-23-23-23.5-57t22.5-58l440-456q23-24 56.5-24t56.5 23l199 199q23 23 23 57t-23 57L520-160H190Zm296-80 314-322-198-198-442 456 64 64h262Zm-6-240Z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </fieldset>
+                    <fieldset class="canvas-actions">
+                        <legend>Clear</legend>
+                        <div>
+                            <button id="clear" type="button" aria-label="Clear canvas" title="Clear canvas">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="32px" width="32px"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M15,18V16h4v2H15Zm0-8V8h7v2H15Zm0,4V12h6v2H15ZM3,8H2V6H6V4.5h4V6h4V8H13v9q0,0.82-0.59,1.41T11,19H5q-0.83,0-1.41-0.59T3,17V8ZM5,8v9h6V8H5ZM5,8v9V8Z" />
+                                </svg>
+                            </button>
+                            <button id="undo-clear" type="button" hidden>Undo</button>
+                        </div>
+                    </fieldset>
+                </div>
             </form>
             <canvas width="1000" height="1000"></canvas>
             <div id="cursor"></div>
