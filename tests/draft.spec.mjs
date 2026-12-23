@@ -7,11 +7,25 @@ test("a draft survives reload and moves to history only when saved", async ({ pa
   const blank = await canvas.evaluate((canvas) => canvas.toDataURL());
   const bounds = await canvas.boundingBox();
 
-  await page.mouse.move(bounds.x + 80, bounds.y + 80);
-  await page.mouse.down();
-  await page.mouse.move(bounds.x + 120, bounds.y + 100, { steps: 4 });
-  await page.mouse.up();
-  const drawing = await canvas.evaluate((canvas) => canvas.toDataURL());
+  const drawStroke = async () => {
+    await page.mouse.move(bounds.x + 80, bounds.y + 80);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + 120, bounds.y + 100, { steps: 4 });
+    await page.mouse.up();
+  };
+  const waitForDraft = (expected) => page.waitForFunction(async (expected) => {
+    const { loadDraft } = await import("/js/database.js");
+    const blob = await loadDraft();
+    if (!blob) return false;
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result === expected);
+      reader.readAsDataURL(blob);
+    });
+  }, expected);
+
+  await drawStroke();
+  let drawing = await canvas.evaluate((canvas) => canvas.toDataURL());
   expect(drawing).not.toBe(blank);
 
   const storedRecords = () => page.evaluate(() => new Promise((resolve, reject) => {
@@ -39,6 +53,22 @@ test("a draft survives reload and moves to history only when saved", async ({ pa
   await expect.poll(storedRecords).toEqual({ hasDraft: true, savedCount: 0 });
   await page.reload();
   await expect.poll(() => canvas.evaluate((canvas) => canvas.toDataURL())).toBe(drawing);
+
+  await page.getByRole("button", { name: "Clear canvas", exact: true }).click();
+  await waitForDraft(blank);
+  await page.reload();
+  await expect.poll(() => canvas.evaluate((canvas) => canvas.toDataURL())).toBe(blank);
+
+  await drawStroke();
+  drawing = await canvas.evaluate((canvas) => canvas.toDataURL());
+  await waitForDraft(drawing);
+  await page.getByRole("button", { name: "Clear canvas", exact: true }).click();
+  await waitForDraft(blank);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await waitForDraft(drawing);
+  await page.reload();
+  await expect.poll(() => canvas.evaluate((canvas) => canvas.toDataURL())).toBe(drawing);
+
   await page.getByRole("link", { name: "Gallery", exact: true }).click();
   await expect(page.locator("gallery-item")).toHaveCount(0);
   await expect(page.getByText("No saved drawings yet.", { exact: true })).toBeVisible();
