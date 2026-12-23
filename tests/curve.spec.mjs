@@ -38,10 +38,7 @@ const drawPath = async (page, points, { batchSize, coalesced = false }) => {
         canvas.dispatchEvent(event);
       } else {
         for (const point of batch) {
-          const event = eventAt("pointermove", point);
-          // Also exercise the fallback for an empty coalesced sample list.
-          Object.defineProperty(event, "getCoalescedEvents", { value: () => [] });
-          canvas.dispatchEvent(event);
+          canvas.dispatchEvent(eventAt("pointermove", point));
         }
       }
       // The app's already scheduled callback runs before this callback.

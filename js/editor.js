@@ -441,11 +441,16 @@ const tryDraw = (e) => {
   e.preventDefault();
   updateCanvasRect();
   if (isDrawing) {
+    const samples = e.getCoalescedEvents?.();
+    const events = samples?.length ? samples : [e];
+
     // store canvas coordinates so resizing cannot move earlier stroke points
-    draw(
-      (e.clientX - rect.left) * scale,
-      (e.clientY - rect.top) * (canvas.height / rect.height),
-    );
+    for (const sample of events) {
+      draw(
+        (sample.clientX - rect.left) * scale,
+        (sample.clientY - rect.top) * (canvas.height / rect.height),
+      );
+    }
 
     if (renderFrame === null) {
       renderFrame = requestAnimationFrame(() => {
