@@ -15,6 +15,27 @@ test("storage failures show errors without discarding drawings", async ({ page }
   const drawing = await canvas.evaluate((canvas) => canvas.toDataURL());
   expect(drawing).not.toBe(blank);
 
+  const storedKeys = () => page.evaluate(() => new Promise((resolve, reject) => {
+    const req = indexedDB.open("db", 1);
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction("s", "readonly");
+      const keys = tx.objectStore("s").getAllKeys();
+      tx.oncomplete = () => {
+        db.close();
+        resolve(keys.result);
+      };
+      tx.onabort = () => {
+        db.close();
+        reject(tx.error);
+      };
+    };
+  }));
+
+  // wait for autosave so the aborted transaction belongs to the gallery save
+  await expect.poll(storedKeys).toEqual(["wip"]);
+
   const abortNextTransaction = (mode) => page.evaluate((mode) => {
     const original = IDBDatabase.prototype.transaction;
     IDBDatabase.prototype.transaction = function (...args) {
@@ -38,6 +59,11 @@ test("storage failures show errors without discarding drawings", async ({ page }
   await expect(canvas).toBeVisible();
   await expect(detail).toBeHidden();
   expect(await canvas.evaluate((canvas) => canvas.toDataURL())).toBe(drawing);
+
+  expect(await storedKeys()).toEqual(["wip"]);
+  await page.reload();
+  await expect.poll(() => canvas.evaluate((canvas) => canvas.toDataURL())).toBe(drawing);
+  expect(await storedKeys()).toEqual(["wip"]);
 
   await save.click();
   await expect(detail).toBeVisible();
