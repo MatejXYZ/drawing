@@ -48,3 +48,31 @@ test("short strokes stay at the correct coordinates after scrolling and resizing
   expect(await pixel(220, 200)).toEqual([0, 0, 0, 255]);
   expect(await pixel(420, 400)).toEqual([0, 0, 0, 255]);
 });
+
+test("a cancelled stroke stops drawing and survives reload", async ({ page }) => {
+  await page.route("https://fonts.googleapis.com/**", (route) => route.abort());
+  await page.goto("/index.html?page=index");
+  const canvas = page.locator("canvas");
+  const snapshot = () => canvas.evaluate((canvas) => canvas.toDataURL());
+  const blank = await snapshot();
+  const bounds = await canvas.boundingBox();
+
+  await page.mouse.move(bounds.x + 80, bounds.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 120, bounds.y + 100);
+  await canvas.dispatchEvent("pointercancel", { pointerId: 1, pointerType: "mouse" });
+  const drawing = await snapshot();
+  expect(drawing).not.toBe(blank);
+
+  await page.mouse.move(bounds.x + 180, bounds.y + 140);
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  expect(await snapshot()).toBe(drawing);
+
+  await page.waitForFunction(async () => {
+    const { loadDraft } = await import("/js/database.js");
+    return Boolean(await loadDraft());
+  });
+  await page.mouse.up();
+  await page.reload();
+  await expect.poll(snapshot).toBe(drawing);
+});
